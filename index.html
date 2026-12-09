@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>حل دستگاه سه معادله سه مجهول</title>
+<meta name="claude:search" content="ماشین حساب دستگاه معادلات خطی. ضرایب سه معادله با سه مجهول x و y و z را وارد می‌کنید و جواب، دترمینان و نوع دستگاه (یک جواب، بی‌شمار جواب یا بدون جواب) فوراً نمایش داده می‌شود. ظاهری ساده و مناسب موبایل دارد. شبیه حل‌کن دستگاه معادلات یا Linear equation solver.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
 :root{
   box-sizing:border-box;
@@ -43,4 +43,172 @@ p.sub{margin:0 0 22px;color:var(--muted);font-size:.93rem}
 .eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto minmax(0,1fr);align-items:center;gap:6px}
 .cell{display:flex;align-items:center;gap:4px;min-width:0}
 .cell input,.rhs{width:100%;min-width:0}
-input{font:inherit;font-size:1.1r
+input{font:inherit;font-size:1.1rem;font-weight:600;text-align:center;padding:11px 2px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 6px color-mix(in srgb,var(--ink) 20%,transparent),0 1px 0 #fff6;transition:border-color .15s,background .15s}
+input:focus{border-color:var(--accent);background:var(--surface)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.v{font:italic 600 1.2rem/1 Georgia,'Times New Roman',serif;color:var(--accent);text-shadow:1px 2px 0 color-mix(in srgb,var(--accent) 25%,transparent)}
+.eqsign{color:var(--muted);font-weight:600;font-size:1.2rem;padding:0 2px}
+.row-actions{display:flex;gap:10px;margin-top:20px}
+button{font:inherit;font-weight:600;padding:10px 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:inset 0 2px 0 #fff5,0 4px 0 var(--line),0 10px 14px -6px color-mix(in srgb,var(--ink) 40%,transparent);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:inset 0 2px 0 #fff4,0 4px 0 color-mix(in srgb,var(--accent) 55%,#000),0 10px 14px -6px color-mix(in srgb,var(--accent) 60%,transparent)}
+button.main:active{box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 55%,#000)}
+#out{margin-top:20px;padding-top:18px;border-top:1.5px dashed var(--line)}
+.res{display:grid;gap:8px}
+.var{display:flex;justify-content:space-between;align-items:baseline;direction:ltr;background:var(--surface);border:1px solid var(--line);border-radius:14px;border-left:5px solid var(--accent);padding:10px 16px;box-shadow:inset 0 2px 0 #fff4,0 4px 0 var(--line),0 12px 16px -8px color-mix(in srgb,var(--ink) 35%,transparent);margin-bottom:4px}
+.var b{font:italic 700 1.5rem/1 Georgia,'Times New Roman',serif;color:var(--accent)}
+.var span{font-size:1.55rem;font-weight:800}
+.var small{color:var(--muted);margin-left:8px;font-weight:400}
+.msg{font-weight:600;display:inline-block;margin:0 0 12px;padding:4px 14px;border-radius:999px;background:color-mix(in srgb,currentColor 13%,transparent)}
+.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}.msg.bad{color:var(--bad)}
+.det{margin-top:10px;color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px}
+</style>
+<style>
+.card{background:color-mix(in srgb,var(--surface) 60%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:22px;box-shadow:0 12px 44px -14px color-mix(in srgb,var(--accent) 50%,transparent)}
+input{box-shadow:none;background:color-mix(in srgb,var(--bg) 65%,transparent)}
+button{box-shadow:none;background:transparent}
+button:active,button.main:active{transform:scale(.97);box-shadow:none}
+button.main{background:var(--accent);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+.var{box-shadow:none;border:1px solid var(--line);border-left:3px solid var(--accent);background:color-mix(in srgb,var(--bg) 55%,transparent);margin-bottom:0}
+.mark{transform:none;text-shadow:none;box-shadow:0 0 26px color-mix(in srgb,var(--accent) 60%,transparent)}
+.brace svg{filter:none}
+.v{text-shadow:0 0 12px color-mix(in srgb,var(--accent) 50%,transparent)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+  <div class="head"><div class="mark" aria-hidden="true">xyz</div><h1>حل دستگاه سه معادله سه مجهول</h1></div>
+  <p class="sub">ضرایب را وارد کنید؛ جواب هم‌زمان با تایپ محاسبه می‌شود. خانه خالی یعنی صفر.</p>
+
+  <div class="card">
+    <div class="sys"><div class="brace" aria-hidden="true"><svg viewBox="0 0 20 100" preserveAspectRatio="none"><path d="M18 2C9 2 10 10 10 24C10 40 8 46 2 50C8 54 10 60 10 76C10 90 9 98 18 98" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div><div class="eqs" id="eqs"></div></div>
+    <div class="row-actions">
+      <button class="main" id="ex" type="button">مثال</button>
+      <button id="clr" type="button">پاک کردن</button>
+    </div>
+    <div id="out" aria-live="polite"></div>
+  </div>
+  <p class="note">اعداد اعشاری را با نقطه یا ممیز فارسی بنویسید. اعداد فارسی هم قبول می‌شوند.</p>
+</main>
+
+<script>
+(function(){
+  var vars=['x','y','z'], inputs=[];
+  var eqs=document.getElementById('eqs'), out=document.getElementById('out');
+
+  for(var r=0;r<3;r++){
+    var row=document.createElement('div'); row.className='eq'; inputs[r]=[];
+    for(var c=0;c<4;c++){
+      if(c===3){
+        var s=document.createElement('span'); s.className='eqsign'; s.textContent='='; row.appendChild(s);
+      }
+      var cell=document.createElement('div'); cell.className='cell';
+      var inp=document.createElement('input');
+      inp.type='text'; inp.setAttribute('inputmode','text'); inp.autocomplete='off';
+      inp.setAttribute('aria-label','معادله '+(r+1)+'، '+(c<3?'ضریب '+vars[c]:'مقدار ثابت'));
+      inp.addEventListener('input',solve);
+      inputs[r][c]=inp; cell.appendChild(inp);
+      if(c<3){var v=document.createElement('span'); v.className='v'; v.textContent=vars[c]; cell.appendChild(v);}
+      row.appendChild(cell);
+    }
+    eqs.appendChild(row);
+  }
+
+  function parse(t){
+    t=t.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})
+       .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})
+       .replace(/[٫،,]/g,'.').replace(/[−–—]/g,'-').replace(/\s/g,'');
+    if(t==='') return 0;
+    if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+    return parseFloat(t);
+  }
+  function frac(x){
+    for(var d=1;d<=1000;d++){var n=Math.round(x*d); if(Math.abs(x-n/d)<1e-9) return d===1?null:n+'/'+d;}
+    return null;
+  }
+  function fmt(x){
+    if(Math.abs(x)<1e-10) x=0;
+    return String(parseFloat(x.toFixed(6)));
+  }
+  function det(a){
+    return a[0][0]*(a[1][1]*a[2][2]-a[1][2]*a[2][1])
+          -a[0][1]*(a[1][0]*a[2][2]-a[1][2]*a[2][0])
+          +a[0][2]*(a[1][0]*a[2][1]-a[1][1]*a[2][0]);
+  }
+  function solve(){
+    var m=[],i,j,bad=false;
+    for(i=0;i<3;i++){m[i]=[];for(j=0;j<4;j++){var v=parse(inputs[i][j].value); if(isNaN(v)){bad=true;} m[i][j]=v;}}
+    if(bad){out.innerHTML='<p class="msg bad">فقط عدد وارد کنید.</p>';return;}
+    var D=det(m);
+    var g=m.map(function(r){return r.slice()}), row=0, rank=0, EPS=1e-10;
+    for(var col=0;col<3&&row<3;col++){
+      var p=row;
+      for(i=row+1;i<3;i++) if(Math.abs(g[i][col])>Math.abs(g[p][col])) p=i;
+      if(Math.abs(g[p][col])<EPS) continue;
+      var t=g[p]; g[p]=g[row]; g[row]=t;
+      var pv=g[row][col];
+      for(j=0;j<4;j++) g[row][j]/=pv;
+      for(i=0;i<3;i++) if(i!==row){var f=g[i][col]; for(j=0;j<4;j++) g[i][j]-=f*g[row][j];}
+      row++; rank++;
+    }
+    var inconsistent=g.some(function(r){
+      return Math.abs(r[0])<EPS&&Math.abs(r[1])<EPS&&Math.abs(r[2])<EPS&&Math.abs(r[3])>1e-8;
+    });
+    var h='';
+    if(inconsistent){
+      h='<p class="msg bad">این دستگاه جواب ندارد.</p><p class="det">معادله‌ها با هم تناقض دارند.</p>';
+    }else if(rank<3){
+      h='<p class="msg warn">این دستگاه بی‌شمار جواب دارد.</p><p class="det">حداقل یکی از معادله‌ها از بقیه نتیجه می‌شود، پس جواب یکتا وجود ندارد.</p>';
+    }else{
+      h='<p class="msg ok">جواب یکتا:</p><div class="res">';
+      for(i=0;i<3;i++){
+        var val=g[i][3], fr=frac(val);
+        h+='<div class="var"><b>'+vars[i]+'</b><span>'+fmt(val)+(fr?'<small>= '+fr+'</small>':'')+'</span></div>';
+      }
+      h+='</div><p class="det">دترمینان ضرایب: '+fmt(D)+'</p>';
+    }
+    out.innerHTML=h;
+  }
+  function fill(a){for(var i=0;i<3;i++)for(var j=0;j<4;j++)inputs[i][j].value=a[i][j];solve();}
+  document.getElementById('ex').onclick=function(){fill([[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]]);};
+  document.getElementById('clr').onclick=function(){fill([['','','',''],['','','',''],['','','','']]);inputs[0][0].focus();};
+  solve();
+})();
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('bg'),cx=cv.getContext('2d'),w,h,dpr,cols,n=0,px=0,tpx=0,t=0,items=[];
+  var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var G=['x','y','z','=','+','−','π','√','∑','∞','Δ','✦','❖','2','3','7','C','P','n','r'];
+  function hex(c){c=c.trim();if(c.charAt(0)!=='#')return[11,107,131];if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];}
+  function palette(){cols=[hex(getComputedStyle(document.documentElement).getPropertyValue('--accent')),[139,108,240],[240,163,94]];}
+  function rgba(c,a){return'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+  function make(){
+    items=[];var k=Math.round(Math.min(36,Math.max(20,w*h/24000)));
+    for(var i=0;i<k;i++){var d=0.3+Math.random()*0.7;
+      items.push({g:G[i%G.length],x:Math.random()*w,y:Math.random()*h,s:20+Math.random()*44,d:d,v:10+Math.random()*20,ph:Math.random()*6.28,r:(Math.random()-0.5)*0.7,c:i%3,a:0.12+0.2*d});}
+  }
+  function size(){
+    dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;
+    cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);palette();make();if(rm)draw();
+  }
+  function draw(){
+    cx.clearRect(0,0,w,h);cx.textAlign='center';cx.textBaseline='middle';
+    for(var i=0;i<items.length;i++){var o=items[i],H=h+140;
+      var yy=(((o.y-t*o.v*o.d)%H)+H)%H-70,xx=o.x+Math.sin(t*0.4+o.ph)*14+px*70*o.d,sz=o.s*(0.6+o.d*0.6);
+      cx.save();cx.translate(xx,yy);cx.rotate(o.r+Math.sin(t*0.3+o.ph)*0.15);
+      cx.font='italic '+sz+'px Georgia,"Times New Roman",serif';
+      cx.shadowColor=rgba(cols[o.c],0.7);cx.shadowBlur=12;cx.fillStyle=rgba(cols[o.c],o.a);
+      cx.fillText(o.g,0,0);cx.restore();}
+  }
+  function loop(){t+=0.016;px+=(tpx-px)*0.05;if(++n%30===0)palette();draw();requestAnimationFrame(loop);}
+  window.addEventListener('resize',size);
+  window.addEventListener('pointermove',function(e){tpx=e.clientX/w-0.5;});
+  size();
+  if(!rm)requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
